@@ -360,8 +360,15 @@ function genre(id, order){ const s=document.getElementById(id); const CX=150,CY=
  el('text',{x:CX+piv,y:CY+48,'text-anchor':'middle','font-size':13,'font-weight':700,fill:NAVY},s).textContent='A';
  const g=el('g',{},s); el('rect',{x:-L-10,y:-5,width:2*L+20,height:10,rx:3,fill:W2,stroke:DOR,'stroke-width':1.5},g);
  el('rect',{x:pos.R*L-16,y:-35,width:32,height:30,rx:4,fill:LIGHT,stroke:NAVY,'stroke-width':1.5},g);
- el('text',{x:pos.R*L,y:-14,'text-anchor':'middle','font-size':13,'font-weight':700,fill:NAVY},g).textContent='R';
- el('line',{x1:pos.F*L,x2:pos.F*L,y1:-60,y2:-10,stroke:OR,'stroke-width':4},g); el('text',{x:pos.F*L,y:-66,'text-anchor':'middle','font-size':13,'font-weight':700,fill:DOR},g).textContent='F';
+
+ // R: el peso de la carga, siempre hacia abajo
+ el('line',{x1:pos.R*L,x2:pos.R*L,y1:-62,y2:-46,stroke:NAVY,'stroke-width':3},g); el('polygon',{points:`${pos.R*L-6},${-47} ${pos.R*L+6},${-47} ${pos.R*L},${-38}`,fill:NAVY},g);
+ el('text',{x:pos.R*L,y:-66,'text-anchor':'middle','font-size':13,'font-weight':700,fill:NAVY},g).textContent='R';
+ // F: si está al otro lado del apoyo que R (1.er género) empuja hacia abajo; si está al mismo lado (2.º y 3.er género) tira hacia arriba
+ const fUp=Math.sign(pos.F-pos.A)===Math.sign(pos.R-pos.A); const fx=pos.F*L;
+ if(fUp){ el('line',{x1:fx,x2:fx,y1:-10,y2:-52,stroke:OR,'stroke-width':4},g); el('polygon',{points:`${fx-8},${-50} ${fx+8},${-50} ${fx},${-62}`,fill:OR},g); }
+ else { el('line',{x1:fx,x2:fx,y1:-62,y2:-20,stroke:OR,'stroke-width':4},g); el('polygon',{points:`${fx-8},${-22} ${fx+8},${-22} ${fx},${-10}`,fill:OR},g); }
+ el('text',{x:fx,y:-68,'text-anchor':'middle','font-size':13,'font-weight':700,fill:DOR},g).textContent='F';
  loop(s,t=>{ const a=Math.sin(t*1.6)*9; g.setAttribute('transform',`translate(${CX+piv},${CY}) rotate(${a}) translate(${-piv},0)`); });
 }
 genre('g1',['R','A','F']); genre('g2',['A','R','F']); genre('g3',['A','F','R']);
