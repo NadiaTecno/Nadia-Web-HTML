@@ -353,25 +353,27 @@ function arrowHead(parent,id,color){ const d=el('defs',{},parent); const m=el('m
 })();
 
 /* ---------- géneros animados ---------- */
-function genre(id, order){ const s=document.getElementById(id); const CX=150,CY=100,L=120;
+function genre(id, order, opts){ const s=document.getElementById(id); const CX=150,CY=100,L=120;
  const pos={A:0,R:0,F:0}; // posiciones a lo largo de la barra (-1..1)
  order.forEach((k,i)=>pos[k]=[-1,0,1][i]);
  const piv=pos.A*L; el('polygon',{points:`${CX+piv},${CY+6} ${CX+piv-14},${CY+30} ${CX+piv+14},${CY+30}`,fill:NAVY},s);
  el('text',{x:CX+piv,y:CY+48,'text-anchor':'middle','font-size':13,'font-weight':700,fill:NAVY},s).textContent='A';
  const g=el('g',{},s); el('rect',{x:-L-10,y:-5,width:2*L+20,height:10,rx:3,fill:W2,stroke:DOR,'stroke-width':1.5},g);
- el('rect',{x:pos.R*L-16,y:-35,width:32,height:30,rx:4,fill:LIGHT,stroke:NAVY,'stroke-width':1.5},g);
+ const rUp=!!(opts&&opts.rUp); // 3.er género: R hacia arriba (sin caja)
+ if(!rUp) el('rect',{x:pos.R*L-16,y:-35,width:32,height:30,rx:4,fill:LIGHT,stroke:NAVY,'stroke-width':1.5},g);
 
  // R: el peso de la carga, siempre hacia abajo
- el('line',{x1:pos.R*L,x2:pos.R*L,y1:-62,y2:-46,stroke:NAVY,'stroke-width':3},g); el('polygon',{points:`${pos.R*L-6},${-47} ${pos.R*L+6},${-47} ${pos.R*L},${-38}`,fill:NAVY},g);
+ if(rUp){ el('line',{x1:pos.R*L,x2:pos.R*L,y1:-6,y2:-50,stroke:NAVY,'stroke-width':4},g); el('polygon',{points:`${pos.R*L-8},${-48} ${pos.R*L+8},${-48} ${pos.R*L},${-60}`,fill:NAVY},g); }
+ else { el('line',{x1:pos.R*L,x2:pos.R*L,y1:-62,y2:-46,stroke:NAVY,'stroke-width':3},g); el('polygon',{points:`${pos.R*L-6},${-47} ${pos.R*L+6},${-47} ${pos.R*L},${-38}`,fill:NAVY},g); }
  el('text',{x:pos.R*L,y:-66,'text-anchor':'middle','font-size':13,'font-weight':700,fill:NAVY},g).textContent='R';
- // F: si está al otro lado del apoyo que R (1.er género) empuja hacia abajo; si está al mismo lado (2.º y 3.er género) tira hacia arriba
- const fUp=Math.sign(pos.F-pos.A)===Math.sign(pos.R-pos.A); const fx=pos.F*L;
+ // F y R en sentidos opuestos si están al mismo lado del apoyo: 2.º género F arriba / R abajo; 3.er género F abajo / R arriba
+ const fUp=(opts&&'fUp' in opts)?opts.fUp:Math.sign(pos.F-pos.A)===Math.sign(pos.R-pos.A); const fx=pos.F*L;
  if(fUp){ el('line',{x1:fx,x2:fx,y1:-10,y2:-52,stroke:OR,'stroke-width':4},g); el('polygon',{points:`${fx-8},${-50} ${fx+8},${-50} ${fx},${-62}`,fill:OR},g); }
  else { el('line',{x1:fx,x2:fx,y1:-62,y2:-20,stroke:OR,'stroke-width':4},g); el('polygon',{points:`${fx-8},${-22} ${fx+8},${-22} ${fx},${-10}`,fill:OR},g); }
  el('text',{x:fx,y:-68,'text-anchor':'middle','font-size':13,'font-weight':700,fill:DOR},g).textContent='F';
  loop(s,t=>{ const a=Math.sin(t*1.6)*9; g.setAttribute('transform',`translate(${CX+piv},${CY}) rotate(${a}) translate(${-piv},0)`); });
 }
-genre('g1',['R','A','F']); genre('g2',['A','R','F']); genre('g3',['A','F','R']);
+genre('g1',['R','A','F']); genre('g2',['A','R','F']); genre('g3',['A','F','R'],{fUp:false,rUp:true});
 flips('flips',[
  ['Las tijeras','✂','El eje está entre los dedos y el papel.','1.er género'],
  ['La carretilla','⛟','La carga está entre la rueda (apoyo) y las manos.','2.º género · VM > 1'],
