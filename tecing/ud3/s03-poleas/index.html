@@ -304,14 +304,27 @@ function wheel(g,r){ el('circle',{r:r,fill:WOOD,stroke:DOR,'stroke-width':3},g);
  function hand(g,x,y,up){ el('circle',{cx:x,cy:y,r:11,fill:OR},g); el('text',{x:x+18,y:y+5,'font-size':15,'font-weight':700,fill:DOR},g).textContent='F'; }
  function line(g,x1,y1,x2,y2){ el('line',{x1,y1,x2,y2,stroke:GREY,'stroke-width':3},g); }
  function pulley(g,x,y,r){ const w=el('g',{transform:`translate(${x},${y}) rotate(${pulled*400/r})`},g); wheel(w,r); }
+ function guide(g,y0,y1,x,txt){ if(Math.abs(y1-y0)<1) return; el('line',{x1:x-40,y1:y0,x2:x+40,y2:y0,stroke:'#9AA3B5','stroke-width':1.5,'stroke-dasharray':'5 4'},g);
+  el('line',{x1:x,y1:y0,x2:x,y2:y1+4,stroke:'#2E7D5B','stroke-width':2.5},g); el('path',{d:`M${x-6},${y1+10} L${x},${y1} L${x+6},${y1+10} Z`,fill:'#2E7D5B'},g);
+  el('text',{x:x-10,y:(y0+y1)/2+5,'text-anchor':'end','font-size':14,'font-weight':700,fill:'#2E7D5B'},g).textContent=txt; }
  function draw(){ G.innerHTML=''; const m=+document.getElementById('ms').value; const h=pulled/K; const LY=360-h*PX; // parte de arriba de la carga
-  if(K===1){ const cx=300,cy=80,r=30; line(G,300,34,300,cy); line(G,cx-r,cy,cx-r,LY); line(G,cx+r,cy,cx+r,200+pulled*PX); pulley(G,cx,cy,r); load(G,cx-r,LY,m); hand(G,cx+r,200+pulled*PX); }
-  else if(K===2){ const r=30, px=300, py=LY-30; line(G,px-r,34,px-r,py); line(G,px+r,py,px+r,170-pulled*PX); pulley(G,px,py,r); line(G,px,py,px,LY); load(G,px,LY,m); hand(G,px+r,170-pulled*PX); }
-  else { const r=22, fy=80, my=LY-36; const xs=[250,330];
-   line(G,250,34,250,fy); line(G,330,34,330,fy);
-   [[250-r],[250+r],[330-r],[330+r]].forEach(([x])=>line(G,x,fy,x,my));
-   line(G,330+r,fy,400,fy); line(G,400,fy,400,200+pulled*PX);
-   xs.forEach(x=>pulley(G,x,fy,r)); el('rect',{x:240,y:my-6,width:100,height:12,rx:4,fill:NAVY},G); xs.forEach(x=>pulley(G,x,my,r)); line(G,290,my,290,LY); load(G,290,LY,m); hand(G,400,200+pulled*PX); }
+  if(K===1){ const cx=300,cy=80,r=30; line(G,300,34,300,cy); line(G,cx-r,cy,cx-r,LY); line(G,cx+r,cy,cx+r,200+pulled*PX); pulley(G,cx,cy,r); load(G,cx-r,LY,m); hand(G,cx+r,200+pulled*PX); guide(G,360,LY,cx-r-50,'sube '+fmt(h,2)+' m'); }
+  else if(K===2){ const r=30, px=300, py=LY-30; line(G,px-r,34,px-r,py); line(G,px+r,py,px+r,170-pulled*PX); pulley(G,px,py,r); line(G,px,py,px,LY); load(G,px,LY,m); hand(G,px+r,170-pulled*PX); guide(G,360,LY,px-60,'sube '+fmt(h,2)+' m'); }
+  else { // 2 poleas fijas arriba y 2 móviles abajo; la cuerda va alternando entre ellas
+   const r=20, x0=230, fy=90, my=LY-46;
+   const xa=x0, xB1=x0+r, xT1=x0+3*r, xB2=x0+5*r, xT2=x0+7*r, xf=x0+8*r;
+   line(G,xT1,34,xT1,fy); line(G,xT2,34,xT2,fy);
+   line(G,xa,34,xa,my);            // 1: anclaje en el techo -> móvil 1
+   line(G,xB1+r,my,xB1+r,fy);      // 2: móvil 1 -> fija 1
+   line(G,xT1+r,fy,xT1+r,my);      // 3: fija 1 -> móvil 2
+   line(G,xB2+r,my,xB2+r,fy);      // 4: móvil 2 -> fija 2
+   line(G,xf,fy,xf,200+pulled*PX); // extremo libre -> mano
+   pulley(G,xT1,fy,r); pulley(G,xT2,fy,r);
+   el('rect',{x:xB1-6,y:my+18,width:(xB2-xB1)+12,height:8,rx:3,fill:NAVY},G);
+   line(G,xB1,my,xB1,my+20); line(G,xB2,my,xB2,my+20);
+   pulley(G,xB1,my,r); pulley(G,xB2,my,r);
+   const xm=(xB1+xB2)/2; line(G,xm,my+26,xm,LY); load(G,xm,LY,m); hand(G,xf,200+pulled*PX);
+   guide(G,360,LY,x0-20,'sube '+fmt(h,2)+' m'); }
   const R=m*9.8, F=R/K; document.getElementById('mv').textContent=m+' kg';
   document.getElementById('fz').textContent='F = '+fmt(R,0)+' / '+K+' = '+fmt(F,1)+' N';
   document.getElementById('fk').textContent=K===1?'Polea fija: no gana fuerza, cambia la dirección.':K===2?'Polea móvil: la mitad de fuerza.':'Polipasto de 4 poleas: la cuarta parte.';
@@ -320,9 +333,11 @@ function wheel(g,r){ el('circle',{r:r,fill:WOOD,stroke:DOR,'stroke-width':3},g);
  document.querySelectorAll('#modes .btn').forEach(b=>b.onclick=()=>{ if(!busy) setK(+b.dataset.k); }); setK(1);
  document.getElementById('ms').oninput=draw;
  document.getElementById('reset').onclick=()=>{ if(!busy){ pulled=0; draw(); } };
- document.getElementById('pull').onclick=()=>{ if(busy||pulled>=1) return; busy=true; const o={p:0};
-  if(reduce||!A){ pulled=1; draw(); busy=false; return; }
-  A.animate(o,{p:[0,1],duration:1800,ease:'inOutSine',onUpdate:()=>{ pulled=o.p; draw(); },onComplete:()=>{ busy=false; A.animate('#hs',{scale:[1,1.15,1],duration:400}); }}); };
+ document.getElementById('pull').onclick=()=>{ if(busy||pulled>=1) return; busy=true;
+  if(reduce){ pulled=1; draw(); busy=false; return; }
+  const T0=performance.now(), DUR=1800, ease=x=>0.5-0.5*Math.cos(Math.PI*x);
+  (function step(now){ const k=Math.min(1,(now-T0)/DUR); pulled=ease(k); draw();
+    if(k<1) requestAnimationFrame(step); else { busy=false; if(A&&A.animate) A.animate('#hs',{scale:[1,1.15,1],duration:400}); } })(T0); };
 })();
 
 /* ---------- correa ---------- */
